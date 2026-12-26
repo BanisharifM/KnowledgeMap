@@ -221,9 +221,22 @@ function chart(F){
   }
   s+=`<line id="cross" y1="${T}" y2="${H-B}" stroke="var(--axis)" style="display:none"/><rect id="hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/>`;
   const star=(x,y,r)=>"M"+Array.from({length:10},(_,j)=>{const t=-Math.PI/2+j*Math.PI/5, q=j%2?r*.45:r; return (x+q*Math.cos(t)).toFixed(1)+" "+(y+q*Math.sin(t)).toFixed(1)}).join("L")+"Z";   // the mark sits on the line, in the route's colour
-  { const used=[]; topPapers().map(p=>[p,"★",`Most cited paper on ${TH[p[10]]}: cited by ${p[12]} of ${D.counts.base}.`]).concat(strongPapers().map(([p,w])=>[p,"◆",`Strongest support for ${TH[p[10]]}, picked by AI readers from the abstracts: ${w}`])).filter(m=>tot[m[0][10]]&&F.includes(m[0])).sort((a,b)=>a[0][2]-b[0][2]).forEach(([p,sym,tt])=>{const i=p[10], k=p[2]-y0, x=X(k), y=Y(ser[i][k]), right=x>W-150, tw=(p[1].length+5)*6.2+8;
-      let ly=y-10; while(used.some(u=>Math.abs(u[1]-ly)<13&&Math.abs(u[0]-x)<tw+20)) ly-=13; if(ly<12) ly=y+18; used.push([x,ly]);
-      s+=`<a href="#p${p[0]}" class="mk" style="opacity:${S.th>=0&&S.th!=i?.55:1}"><title>${esc(tt)} Click to go to it in the timeline.</title><path d="${sym=="★"?star(x,y,8.5):`M${x} ${y-7.5}L${x+7.5} ${y}L${x} ${y+7.5}L${x-7.5} ${y}Z`}" fill="${col(i)}" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/><text x="${(x+(right?-12:12)).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${right?"end":"start"}" font-size="12" font-weight="650" style="fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3px">${esc(p[1])} ${p[2]}</text></a>`}); }
+  { // Marks first, then labels: each label takes the nearest spot, above or below and to either side, that is clear of every mark and every other label, and as clear of the lines as it can be.
+    const M=topPapers().map(p=>[p,"★",`Most cited paper on ${TH[p[10]]}: cited by ${p[12]} of ${D.counts.base}.`]).concat(strongPapers().map(([p,w])=>[p,"◆",`Strongest support for ${TH[p[10]]}, picked by AI readers from the abstracts: ${w}`])).filter(m=>tot[m[0][10]]&&F.includes(m[0])).sort((a,b)=>a[0][2]-b[0][2]).map(([p,sym,tt])=>({p,sym,tt,x:X(p[2]-y0),y:Y(ser[p[10]][p[2]-y0])}));
+    const hit2=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3], marks=M.map(m=>[m.x-10,m.y-10,m.x+10,m.y+10]), used=[];
+    const yAt=(i,x)=>{const f=Math.max(0,Math.min(n-1,(x-L)/(W-L-R)*(n-1))), k=Math.min(n-2,Math.floor(f)); return n<2?Y(ser[i][0]):Y(ser[i][k]+(ser[i][k+1]-ser[i][k])*(f-k))};
+    M.forEach((m,mi)=>{const {p,x,y}=m, w=(p[1].length+5)*7+4; let best=null;
+      for(const an of ["start","end","middle"]) for(let d=-90;d<=90;d+=3){
+        const lx=an=="start"?x+12:an=="end"?x-12:x, ly=y+4+d, x0=an=="start"?lx:an=="end"?lx-w:lx-w/2, b=[x0-2,ly-11,x0+w+2,ly+4];
+        if(b[0]<L||b[2]>W||b[1]<0||b[3]>H-B) continue;
+        let c=Math.abs(d+14)*.5+(an=="start"?0:an=="end"?4:8);
+        marks.forEach(q=>{if(hit2(b,q)) c+=1000}); used.forEach(q=>{if(hit2(b,q)) c+=1000});
+        for(let i=0;i<=NT;i++) if(tot[i]) for(let t=0;t<=10;t++){const v=yAt(i,b[0]+(b[2]-b[0])*t/10); if(v>b[1]-1&&v<b[3]+1) c+=3}
+        if(!best||c<best.c) best={c,lx,ly,an,b}}
+      if(!best) best={lx:x+12,ly:y-10,an:"start",b:[x+12,y-21,x+12+w,y-6]};
+      used.push(best.b); Object.assign(m,best)});
+    M.forEach(({p,sym,tt,x,y,lx,ly,an})=>{const i=p[10];
+      s+=`<a href="#p${p[0]}" class="mk" style="opacity:${S.th>=0&&S.th!=i?.55:1}"><title>${esc(tt)} Click to go to it in the timeline.</title><path d="${sym=="★"?star(x,y,8.5):`M${x} ${y-7.5}L${x+7.5} ${y}L${x} ${y+7.5}L${x-7.5} ${y}Z`}" fill="${col(i)}" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${an}" font-size="12" font-weight="650" style="fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3px">${esc(p[1])} ${p[2]}</text></a>`}); }
   s+="</svg>";
   $("chart").innerHTML=s;
   $("legend").innerHTML=ORD.filter(i=>D.groups.every(g=>!g[2]||!g[1].includes(i))).map(i=>[TH[i],i]).map(([t,i])=>`<span data-t="${i}"${(S.th>=0&&S.th!=i)||tsel?' class="dim"':''}><i class="sw" style="background:${col(i)}"></i>${esc(t)}</span>`).join("")+(tot[NT]?`<span data-t="${NT}"${S.th>=0?' class="dim"':''}><i class="sw" style="background:${TC}"></i>More tau pathology</span>`:"");
