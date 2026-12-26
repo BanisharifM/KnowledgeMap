@@ -5,13 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Genetic risks of Alzheimer's and their mechanisms</title>
 <meta name="claude:search" content="An evidence map of the experimental literature on how ten Alzheimer's genes (PSEN1, PSEN2, APP, SORL1, ABCA7, APOE, CLU, TREM2, CD33 and BIN1) lead to more amyloid-beta in the brain, and whether they lead to more tau pathology. For each gene it shows the competing routes to amyloid, how many papers support or contradict each, how the literature grew over time, and a timeline of the papers with what each found. Every APOE paper on the map was read in full. Filters narrow the papers by study system and verdict. A literature map or knowledge map for Alzheimer's disease research.">
+<script>try{const t=localStorage.getItem("theme");if(t=="light"||t=="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--border:#e3e3e3;--accent:#1757ac;--chip:#f1f1f1;
 --t0:#257de0;--t1:#ec4647;--t2:#f47230;--t3:#00b894;--t4:#f2a600;--t5:#ee7fac;--t6:#008a17;--t7:#6a4ce2;--t8:#8a8a8a;--t9:#5f6b7a;--t10:#8a8a8a;--t11:#8a8a8a;--t12:#8a8a8a;--t13:#8a8a8a;--t14:#8a8a8a;--t15:#8a8a8a}
-@media (prefers-color-scheme:dark){:root{--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:#303030;--accent:#84b9f3;--chip:#2a2a2a;
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:#303030;--accent:#84b9f3;--chip:#2a2a2a;
 --t0:#338ced;--t1:#eb6263;--t2:#e76624;--t3:#00a888;--t4:#d28e05;--t5:#e24d8b;--t6:#0aac23;--t7:#9887ef;--t9:#8b97a6}}
+:root[data-theme=dark]{--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:#303030;--accent:#84b9f3;--chip:#2a2a2a;
+--t0:#338ced;--t1:#eb6263;--t2:#e76624;--t3:#00a888;--t4:#d28e05;--t5:#e24d8b;--t6:#0aac23;--t7:#9887ef;--t9:#8b97a6}   /* same values as the line above: the reader's own choice from the button */
 *{box-sizing:border-box}
-:root{color-scheme:light dark}html{scrollbar-gutter:stable}   /* scroll bar follows the page theme and keeps its place when a gene with a shorter page is chosen */
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.titlebar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}#theme{flex:none;padding:5px 12px;border:1px solid var(--axis);border-radius:999px;background:var(--surface);cursor:pointer;font-size:14px}
+html{scrollbar-gutter:stable}   /* scroll bar follows the page theme and keeps its place when a gene with a shorter page is chosen */
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
 h1{font-size:26px;margin:0 0 4px;font-weight:650}
@@ -69,7 +74,7 @@ details ul{margin:8px 0;padding-left:20px}details li{margin:3px 0}
 </head>
 <body>
 <main>
-<h1>Genetic risks of Alzheimer's and their mechanisms</h1>
+<div class="titlebar"><h1>Genetic risks of Alzheimer's and their mechanisms</h1><button id="theme" type="button"></button></div>
 <p class="sub" style="margin-bottom:14px">Ten genes that cause Alzheimer's (PSEN1, PSEN2, APP) or raise its risk (SORL1, ABCA7, APOE, CLU, TREM2, CD33, BIN1). Experimental papers are sorted by the step of amyloid-β they test; tau is a separate column.<br><span title="Papers screened: every paper found by the PubMed searches for the ten genes, amyloid and tau, counted once. Abstracts read: the papers left after the entry and journal rules. Papers selected: those counted on this page as supporting or contradicting a step or tau. Read in full: the APOE papers on the map on 22 December 2026." style="color:var(--ink)"><!--TOTALS--></span></p>
 <section class="card" style="margin:0 0 22px;padding-bottom:10px"><div id="ga"></div></section>
 <section class="card" id="cmpCard" style="margin:0 0 22px">
@@ -351,7 +356,7 @@ function abstractDraw(names,R,net,cur,V){
   // Graphical abstract and selector in one: pick a gene, then a step. Drawn from the same scores as the table.
   const LB=LBL, CAUSE=new Set(["PSEN1","PSEN2","APP","APPAB"]);
   const W=940, gx=14, gw=132, gh=22, gs=29, y0=52, rx=372, rw=196, rh=38, ox=664, ow=120, ax=842, aw=88, TC="#7a5195";
-  const gy=i=>y0+i*gs+gh/2, H=y0+names.length*gs+10, span=names.length*gs-gs+gh, ry=k=>y0+rh/2+k*(span-rh)/4, ay=(ry(0)+ry(3))/2, ty=ry(4), cy=(ay+ty)/2;   // ay: amyloid plaques, fed by the four Aβ steps; ty: tau pathology, fed by the tau step; cy: the disease
+  const gy=i=>y0+i*gs+gh/2, H=y0+names.length*gs+10, span=names.length*gs-gs+gh, ry=k=>y0+rh/2+k*(span-rh)/4, ay=(ry(0)+ry(3))/2, ty=ry(4), cy=(ay+ty)/2;   // ay: amyloid plaques, fed by the four Aβ steps; ty: tau tangles, fed by the tau step; cy: the disease
   const tv=n=>{const t=GENES[n].tau; return t?[t.P.filter(p=>p[6]==0).length,t.P.filter(p=>p[6]==1).length]:null}, tau=n=>{const v=tv(n); return v?v[0]-v[1]:0};
   const mx=Math.max(1,...names.flatMap(n=>[...R.map(x=>net(n,x[0])),tau(n)])), lw=v=>1.5+v/mx*11, anyR=S.th>=0||S.tau==cur;
   const link=(x1,y1,x2,y2,c,w,o)=>`<path d="M${x1} ${y1} C${(x1+x2)/2} ${y1} ${(x1+x2)/2} ${y2} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${w.toFixed(1)}" opacity="${o}"/>`;
@@ -367,7 +372,7 @@ function abstractDraw(names,R,net,cur,V){
   R.forEach((x,k)=>{s+=box(k,TH[x[0]],col(x[0]),V[cur][x[0]][0],V[cur][x[0]][1],S.th==x[0],`data-r="${x[0]}"`)});
   { const t=tv(cur); s+=box(4,"More tau pathology",TC,t?t[0]:0,t?t[1]:0,S.tau==cur,t?'data-tau="1"':"",t?"":"tau papers not read yet"); }
   const out=(y,c,l1,l2)=>`<g><rect x="${ox}" y="${y-24}" width="${ow}" height="48" rx="6" style="fill:var(--surface);stroke:${c};stroke-width:1.5"/><text x="${ox+ow/2}" y="${y-3}" text-anchor="middle" font-size="13" font-weight="650">${l1}</text><text x="${ox+ow/2}" y="${y+14}" text-anchor="middle" font-size="13" font-weight="650">${l2}</text></g>`;
-  s+=out(ay,"var(--ink2)","More amyloid","plaques")+out(ty,TC,"More tau","pathology");
+  s+=out(ay,"var(--ink2)","More amyloid","plaques")+out(ty,TC,"More tau","tangles");
   { const mx2=ox+ow/2, y1=ay+24, y2=ty-26;   // amyloid to tau: background knowledge, not scored from the papers on the map, so dashed and labelled
     s+=`<g><title>Amyloid is widely thought to drive tau pathology. The papers on this map were not reviewed for this link.</title><path d="M${mx2} ${y1} V${y2-8}" fill="none" stroke="var(--ink2)" stroke-width="2" stroke-dasharray="5 4"/><path d="M${mx2-5} ${y2-9} L${mx2+5} ${y2-9} L${mx2} ${y2} Z" fill="var(--ink2)"/><text x="${mx2+10}" y="${cy+4}" font-size="11" style="fill:var(--ink2)">may drive</text></g>`; }
   s+=`<g><rect x="${ax}" y="${cy-24}" width="${aw}" height="48" rx="6" style="fill:var(--ink);stroke:none"/><text x="${ax+aw/2}" y="${cy-2}" text-anchor="middle" font-size="12.5" font-weight="650" style="fill:var(--surface)">Alzheimer's</text><text x="${ax+aw/2}" y="${cy+13}" text-anchor="middle" font-size="11" style="fill:var(--surface)">disease</text></g>`;
@@ -396,6 +401,11 @@ setGene(GENES.PSEN1?"PSEN1":Object.keys(GENES)[0]);  // opens on PSEN1, the firs
     hot.ready(d=>{ if(!d||!GENES[d.g]) return; setGene(d.g); if(d.th>=0&&d.th<NT) S.th=d.th; if(d.tau==d.g&&GENES[d.g].tau){S.tau=d.g; S.th=-1} if(["year","cum","share"].includes(d.mode)) S.mode=d.mode; render();
       requestAnimationFrame(()=>scrollTo(0,Math.min(d.y||0,document.documentElement.scrollHeight-innerHeight))) });
   }catch(e){} } }
+// Light or dark: follows the system until the reader presses the button; the choice is then kept in this browser.
+{ const el=document.documentElement, mq=matchMedia("(prefers-color-scheme:dark)"), dark=()=>el.dataset.theme?el.dataset.theme=="dark":mq.matches;
+  const label=()=>{const to=dark()?"light":"dark"; $("theme").textContent=to=="dark"?"☾ Dark":"☀ Light"; $("theme").setAttribute("aria-label",`Switch to ${to} mode`)};
+  $("theme").onclick=()=>{const to=dark()?"light":"dark"; el.dataset.theme=to; try{localStorage.setItem("theme",to)}catch(e){} label()};
+  mq.addEventListener("change",label); label(); }
 let narrowWas=$("routes").clientWidth<440; addEventListener("resize",()=>{const n=$("routes").clientWidth<440;if(n!=narrowWas){narrowWas=n;render()}});
 addEventListener("claude:export",e=>e.detail.setRows("#timeline",filtered().map(p=>({Year:p[2],Paper:`${p[1]}, ${p[3]}`,Title:p[4],Link:pm(p[0]),System:D.sys[p[6]],Route:TH[p[10]],"Step measured":p[16],"ApoE studied":D.av[p[15]],Finding:p[11],"Verdict on the claim":D.vds[p[17]],"ApoE effect where variants are not compared":p[18],"Result on this step":p[19]}))));
 </script>
