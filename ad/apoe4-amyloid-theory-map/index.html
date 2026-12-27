@@ -127,6 +127,7 @@ let D = Object.values(GENES)[0];
 const TH = D.theories.map(t=>t[0]), NT = TH.length-1, G = NT, col = i=>`var(--t${D.slots[i]??9})`;
 const S = {ev:-1, sys:-1, cmp:-1, cau:-1, av:-1, vd:-1, th:-1, view:"key", mode:"cum"};
 const $ = id=>document.getElementById(id);
+const pl=(n,one,many)=>`${n} ${n==1?one:many}`;   // 1 paper, 2 papers
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pm = p=>`https://pubmed.ncbi.nlm.nih.gov/${p}/`;
 const pass = p=>(S.ev<0||p[5]==S.ev)&&(S.sys<0||p[6]==S.sys)&&(S.cmp<0||p[7]==S.cmp)&&(S.cau<0||p[8]==S.cau)&&(S.av<0||p[15]==S.av)&&(S.vd<0||p[17]==S.vd);
@@ -137,7 +138,7 @@ const ORD = D.groups.flatMap(g=>g[1]), POS = [], GRP = []; ORD.forEach((r,k)=>PO
 function stats(F){
   const OUT=new Set(D.groups.filter(g=>g[2]).flatMap(g=>g[1])); F=F.filter(p=>!OUT.has(p[10]));
   const c=D.counts, on=F.length<D.P.filter(p=>!OUT.has(p[10])).length?" (with these filters)":"";
-  $("stats").innerHTML=[[F.filter(p=>p[17]==0).length,"papers support a route's claim"+on],[F.filter(p=>p[17]==1).length,"contradict it"],[c.screened,"papers screened"]]
+  $("stats").innerHTML=[(n=>[n,(n==1?"paper supports":"papers support")+" a route's claim"+on])(F.filter(p=>p[17]==0).length),(n=>[n,n==1?"contradicts it":"contradict it"])(F.filter(p=>p[17]==1).length),[c.screened,"papers screened"]]
     .map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
 }
 function filters(){
@@ -356,7 +357,7 @@ function compare(cur){
     tb.innerHTML=`<div style="border-top:1px solid var(--grid);margin-top:14px;padding-top:12px"><h3 style="margin:0 0 6px;font-size:16px">${esc(nm)} and tau</h3>
     <p class="sub"><b>Claim judged.</b> ${esc(T.claim)} ${(n=>n==1?"1 paper supports":`${n} papers support`)(T.P.filter(p=>p[6]==0).length)} it and ${(n=>n==1?"1 contradicts":`${n} contradict`)(T.P.filter(p=>p[6]==1).length)} it; ${am} with amyloid present, ${no} without.</p>
     ${["Phosphorylation","Aggregation","Spread"].filter(k=>by(k).length).map(k=>`<p style="margin:10px 0 4px"><b>${({Phosphorylation:"Phosphorylated tau",Aggregation:"Aggregated tau and tangles",Spread:"Seeding and spread"})[k]}</b></p><ul style="margin:0;padding-left:18px">${by(k).map(li).join("")}</ul>`).join("")}
-    <details style="margin-top:8px"><summary style="font-size:13px">How this was made</summary><p class="sub" style="margin-top:6px">A PubMed search on ${esc(T.search_date)} for papers that name the gene in the title and tau in the title or abstract, passed through the same entry rules as the amyloid lists with tau in place of amyloid-β: ${Object.values(T.log).join(" → ")} papers, ${T.read} after the journal rule. Two readers read each title and abstract; the sceptical second reader changed ${T.changed} of ${T.read} calls and its call stands. ${T.calls.direct||0} papers are direct and ${T.calls["people only"]||0} are studies of people only. A paper is counted if it is direct, measures tau itself, supports or contradicts the claim, and examines a specific change to the gene; a drug or antibody that activates the protein is not a change to the gene. Everything rests on abstracts. <a href="https://moqri-lab.org/KnowledgeMap/ad/apoe4-amyloid-theory-map/data/${esc(T.csv)}" target="_blank" rel="noopener">Data table (CSV)</a>.</p></details></div>`; }
+    <details style="margin-top:8px"><summary style="font-size:13px">How this was made</summary><p class="sub" style="margin-top:6px">A PubMed search on ${esc(T.search_date)} for papers that name the gene in the title and tau in the title or abstract, passed through the same entry rules as the amyloid lists with tau in place of amyloid-β: ${Object.values(T.log).join(" → ")} ${Object.values(T.log).at(-1)==1?"paper":"papers"}, ${T.read} after the journal rule. Two readers read each title and abstract; the sceptical second reader changed ${T.changed} of ${pl(T.read,"call","calls")} and its call stands. ${pl(T.calls.direct||0,"paper is","papers are")} direct and ${pl(T.calls["people only"]||0,"is a study","are studies")} of people only. A paper is counted if it is direct, measures tau itself, supports or contradicts the claim, and examines a specific change to the gene; a drug or antibody that activates the protein is not a change to the gene. Everything rests on abstracts. <a href="https://moqri-lab.org/KnowledgeMap/ad/apoe4-amyloid-theory-map/data/${esc(T.csv)}" target="_blank" rel="noopener">Data table (CSV)</a>.</p></details></div>`; }
   const pick=e=>{const b=e.target.closest("button.cg"), c=e.target.closest("td.cc"), t=e.target.closest("td.tc"), hc=e.target.closest("th.hc");
     if(hc){ if(hc.dataset.tau){S.tau=S.tau==cur?null:(GENES[cur].tau?cur:null); S.th=-1} else {const r=+hc.dataset.r; S.th=S.th==r?-1:r; S.tau=null} render(); return }   // a column header selects that step for the gene already chosen
     if(t){const g=t.dataset.g, off=S.tau==g; if(g!=cur) setGene(g); S.tau=off?null:g; S.th=-1; render(); if(S.tau) $("tauBox").scrollIntoView({behavior:"smooth",block:"nearest"})}
