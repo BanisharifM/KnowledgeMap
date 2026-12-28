@@ -215,7 +215,7 @@ export function createUI(KM) {
   }
   function deepHTML(e) {
     const d = e.deep;
-    return head("Deep dive", esc(d.title), `<p class="dd-step">One step in depth: ${esc(N(e.from).short)} ${e.sign > 0 ? I.to : I.inh}<span class="sr-only">to</span> ${esc(N(e.to).short)}</p>`) +
+    return head("Deep dive", esc(d.title), `<p class="dd-step">Linked step: ${esc(N(e.from).short)} ${e.sign > 0 ? I.to : I.inh}<span class="sr-only">to</span> ${esc(N(e.to).short)}</p>`) +
       `<div class="dr-body">
     <section class="dr-sec"><p class="dd-sum">${esc(d.summary)}</p><div class="dd-act"><a class="btn sm" href="${esc(d.href)}">Open as a full page</a><button class="btn sm" data-step="${esc(e.id)}">Evidence for this step</button></div></section>
     <section class="dr-sec"><iframe class="dd-frame" src="${esc(d.href)}" title="${esc(d.title)}"></iframe></section>
