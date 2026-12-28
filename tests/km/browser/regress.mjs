@@ -209,6 +209,23 @@ check("arm filter rows and the Show all and Any buttons are 44 px touch targets,
   if (!m.buttons.every((h) => h >= 44)) fail(`Show all and Any buttons are ${JSON.stringify(m.buttons)} px high, expected at least 44`);
 }, "index.html", MAP_READY);
 
+check("the landing note opens the interactive gene map", async (b) => {
+  const note = await b.eval(`document.querySelector('#deeps .deep').textContent`);
+  for (const term of ['BIN1', 'CD33', 'tau']) if (!note.includes(term)) fail(`landing note omits ${term}`);
+  if (note.includes('One step in depth')) fail('landing note describes the whole report as one step');
+  await openDeepDive(b);
+  const gene = await b.eval(`(()=>{const d=document.querySelector('.drawer.on iframe').contentDocument;const g=d.querySelector('.gaG[data-g="CD33"]');g?.dispatchEvent(new MouseEvent('click',{bubbles:true}));return d.querySelector('#h1')?.textContent})()`);
+  if (!gene?.includes('CD33')) fail(`gene selection did not display CD33: ${gene}`);
+}, "index.html", MAP_READY);
+
+check("the embedded theme control names the next mode after the viewer theme changes", async (b) => {
+  await openDeepDive(b);
+  await b.eval(`document.querySelector('[data-theme-toggle]').click()`);
+  const state = await b.eval(`(()=>{const d=document.querySelector('.drawer.on iframe').contentDocument;return [d.documentElement.dataset.theme,d.querySelector('#theme')?.getAttribute('aria-label')]})()`);
+  const next = state[0] === 'dark' ? 'light' : 'dark';
+  if (state[1] !== `Switch to ${next} mode`) fail(`embedded control: ${state.join(', ')}`);
+}, "index.html", MAP_READY);
+
 const selected = cases.filter((c) => !only || c.name === only);
 if (!selected.length) { console.error(`no check matches --only ${JSON.stringify(only)}`); process.exit(2); }
 let failed = 0, errored = 0, b;
